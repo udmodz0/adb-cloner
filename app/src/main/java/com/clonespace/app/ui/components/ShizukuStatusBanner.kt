@@ -157,23 +157,35 @@ fun ShizukuStatusBanner(
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         OutlinedButton(
-                            onClick = onOpenOemGuide,
-                            shape = RoundedCornerShape(10.dp)
+                            onClick = onRefresh,
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.weight(1f)
                         ) {
-                            Text("OEM Troubleshooting", fontSize = 12.sp)
+                            Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Force Reconnect", fontSize = 12.sp)
+                        }
+
+                        OutlinedButton(
+                            onClick = onOpenOemGuide,
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("OEM Guide", fontSize = 12.sp)
                         }
 
                         if (state is ShizukuState.RunningUnauthorized) {
-                            Spacer(modifier = Modifier.width(8.dp))
                             Button(
                                 onClick = onRequestPermission,
                                 colors = ButtonDefaults.buttonColors(containerColor = WarningAmber),
-                                shape = RoundedCornerShape(10.dp)
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.weight(1f)
                             ) {
-                                Text("Grant Permission", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                Text("Grant", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                             }
                         }
                     }

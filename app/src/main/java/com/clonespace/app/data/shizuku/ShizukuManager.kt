@@ -66,7 +66,16 @@ object ShizukuManager {
     }
 
     fun refresh(context: Context) {
-        checkInstalledAndConnected(context)
+        scope.launch {
+            repeat(4) {
+                updateState()
+                if (_state.value is ShizukuState.Authorized || _state.value is ShizukuState.RunningUnauthorized) {
+                    return@launch
+                }
+                kotlinx.coroutines.delay(250L)
+            }
+            checkInstalledAndConnected(context)
+        }
     }
 
     private fun checkInstalledAndConnected(context: Context) {

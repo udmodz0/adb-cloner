@@ -55,7 +55,7 @@ val UdmodzCyan = Color(0xFF00F2FF)
 object DevLinks {
     const val DEV_NAME = "UDhanika Dissanayaka"
     const val BRAND_NAME = "UDMODZ"
-    const val WHATSAPP_CHANNEL = "https://whatsapp.com/channel/0029Vb5uLwF7z4kgGnpfGU3D"
+    const val WHATSAPP_CHANNEL = "https://whatsapp.com/channel/0029VaBBP9T002T3yBJYTu3C"
     const val WHATSAPP_DM = "https://wa.me/94704638406"
     const val TELEGRAM_CHANNEL = "https://t.me/udmodz0"
     const val TELEGRAM_DM = "https://t.me/udmodz"

@@ -1,42 +1,27 @@
 package com.clonespace.app.ui.screens
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountTree
+import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.CopyAll
 import androidx.compose.material.icons.rounded.Dashboard
-import androidx.compose.material.icons.rounded.Terminal
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.clonespace.app.ui.components.BatchCloneDialog
 import com.clonespace.app.ui.components.CreateProfileDialog
 import com.clonespace.app.ui.components.DevAboutDialog
+import com.clonespace.app.ui.components.GroupFreezerDialog
 import com.clonespace.app.ui.components.OemNoticeDialog
+import com.clonespace.app.ui.components.WorkspaceSpoofingDialog
 import com.clonespace.app.ui.viewmodel.MainViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,6 +39,10 @@ fun MainScaffold(
     var showBatchCloneDialog by remember { mutableStateOf(false) }
     var showOemNoticeDialog by remember { mutableStateOf(false) }
     var showDevAboutDialog by remember { mutableStateOf(false) }
+    var showGroupFreezerDialog by remember { mutableStateOf(false) }
+    var spoofingTargetUserId by remember { mutableStateOf<Int?>(null) }
+    var apkTargetUserId by remember { mutableIntStateOf(0) }
+    var microgTargetUserId by remember { mutableIntStateOf(0) }
 
     // Collect ViewModel states
     val shizukuState by viewModel.shizukuState.collectAsState()
@@ -71,6 +60,26 @@ fun MainScaffold(
     val currentBatchPackage by viewModel.currentBatchPackage.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val snackbarMessage by viewModel.snackbarMessage.collectAsState()
+    val toolStatus by viewModel.toolStatus.collectAsState()
+    val toolProgress by viewModel.toolProgress.collectAsState()
+
+    // APK picker launcher
+    val apkPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        uri?.let {
+            viewModel.installApkToWorkspace(context, apkTargetUserId, it)
+        }
+    }
+
+    // MicroG picker launcher (fallback if download fails)
+    val microgPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        uri?.let {
+            viewModel.pickMicroGApk(context, microgTargetUserId, it)
+        }
+    }
 
     // Show snackbar messages
     LaunchedEffect(snackbarMessage) {
@@ -146,10 +155,10 @@ fun MainScaffold(
                                 }
                             }
                         }) {
-                            Icon(Icons.Rounded.Terminal, contentDescription = "Shell Logs")
+                            Icon(Icons.Rounded.Build, contentDescription = "Tools")
                         }
                     },
-                    label = { Text("Shell") }
+                    label = { Text("Tools") }
                 )
             }
         },
@@ -214,9 +223,29 @@ fun MainScaffold(
                     onCreateProfileClick = { showCreateProfileDialog = true }
                 )
 
-                3 -> TerminalScreen(
-                    logs = terminalLogs,
-                    onClearLogs = { viewModel.clearTerminalLogs() }
+                3 -> ToolsScreen(
+                    profiles = profiles,
+                    terminalLogs = terminalLogs,
+                    toolStatus = toolStatus,
+                    toolProgress = toolProgress,
+                    onClearLogs = { viewModel.clearTerminalLogs() },
+                    onOpenApkInstaller = { userId ->
+                        apkTargetUserId = userId
+                        apkPickerLauncher.launch(arrayOf("application/vnd.android.package-archive", "application/octet-stream"))
+                    },
+                    onOpenMicroGInstaller = { userId ->
+                        viewModel.deployMicroG(context, userId)
+                    },
+                    onOpenMicroGPicker = { userId ->
+                        microgTargetUserId = userId
+                        microgPickerLauncher.launch(arrayOf("application/vnd.android.package-archive", "application/octet-stream"))
+                    },
+                    onOpenGroupFreezer = {
+                        showGroupFreezerDialog = true
+                    },
+                    onOpenWorkspaceSpoofing = { userId ->
+                        spoofingTargetUserId = userId
+                    }
                 )
             }
         }
@@ -247,6 +276,33 @@ fun MainScaffold(
                 viewModel.startBatchClone(targetUid) {
                     showBatchCloneDialog = false
                 }
+            }
+        )
+    }
+
+    // Group Freezer Dialog
+    if (showGroupFreezerDialog) {
+        GroupFreezerDialog(
+            profiles = profiles,
+            allApps = apps,
+            onDismiss = { showGroupFreezerDialog = false },
+            onExecuteBatchFreeze = { userId, pkgs, enable ->
+                viewModel.executeBatchFreeze(userId, pkgs, enable)
+            },
+            onPinShortcut = { userId, name, pkgs, isFreeze ->
+                viewModel.pinGroupShortcut(context, userId, name, pkgs, isFreeze)
+            }
+        )
+    }
+
+    // Workspace Spoofing Dialog
+    spoofingTargetUserId?.let { userId ->
+        WorkspaceSpoofingDialog(
+            targetUserId = userId,
+            onDismiss = { spoofingTargetUserId = null },
+            onApply = { config ->
+                spoofingTargetUserId = null
+                viewModel.applyWorkspaceSpoofing(userId, config)
             }
         )
     }

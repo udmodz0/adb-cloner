@@ -2,29 +2,29 @@ package com.clonespace.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Primary Indigo / Violet accents
-val PrimaryLight = Color(0xFF4F46E5)
+// UDModz Neon & OLED Palette
+val PrimaryLight = Color(0xFF0284C7)
 val OnPrimaryLight = Color(0xFFFFFFFF)
-val PrimaryContainerLight = Color(0xFFE0E7FF)
-val OnPrimaryContainerLight = Color(0xFF1E1B4B)
+val PrimaryContainerLight = Color(0xFFE0F2FE)
+val OnPrimaryContainerLight = Color(0xFF0369A1)
 
-val PrimaryDark = Color(0xFF818CF8)
-val OnPrimaryDark = Color(0xFF0F172A)
-val PrimaryContainerDark = Color(0xFF312E81)
-val OnPrimaryContainerDark = Color(0xFFEEF2FF)
+val PrimaryDark = Color(0xFF00E5FF) // Neon Cyan
+val OnPrimaryDark = Color(0xFF0A0F1D)
+val PrimaryContainerDark = Color(0xFF003644)
+val OnPrimaryContainerDark = Color(0xFF99F6E4)
 
-// Secondary Cyan / Teal
-val SecondaryLight = Color(0xFF0891B2)
+// Secondary Emerald / Teal
+val SecondaryLight = Color(0xFF059669)
 val OnSecondaryLight = Color(0xFFFFFFFF)
-val SecondaryDark = Color(0xFF22D3EE)
-val OnSecondaryDark = Color(0xFF083344)
+val SecondaryDark = Color(0xFF10B981) // Neon Emerald
+val OnSecondaryDark = Color(0xFF064E3B)
 
-// Background & Surface
-val BackgroundDark = Color(0xFF090D16)
-val SurfaceDark = Color(0xFF111827)
-val SurfaceVariantDark = Color(0xFF1F2937)
-val CardBackgroundDark = Color(0xFF161F33)
-val BorderDark = Color(0xFF2E3E5C)
+// Background & Surface (OLED Dark Theme)
+val BackgroundDark = Color(0xFF0A0F1D)
+val SurfaceDark = Color(0xFF131C31)
+val SurfaceVariantDark = Color(0xFF1E293B)
+val CardBackgroundDark = Color(0xFF16223C)
+val BorderDark = Color(0xFF334155)
 
 val BackgroundLight = Color(0xFFF8FAFC)
 val SurfaceLight = Color(0xFFFFFFFF)
@@ -36,11 +36,11 @@ val BorderLight = Color(0xFFE2E8F0)
 val SuccessGreen = Color(0xFF10B981)
 val WarningAmber = Color(0xFFF59E0B)
 val ErrorRed = Color(0xFFEF4444)
-val InfoBlue = Color(0xFF3B82F6)
+val InfoBlue = Color(0xFF00E5FF)
 
 // Terminal palette
-val TerminalBackground = Color(0xFF0A0E17)
-val TerminalTextGreen = Color(0xFF4ADE80)
-val TerminalTextCyan = Color(0xFF38BDF8)
-val TerminalTextYellow = Color(0xFFFDE047)
-val TerminalTextRed = Color(0xFFF87171)
+val TerminalBackground = Color(0xFF070B14)
+val TerminalTextGreen = Color(0xFF10B981)
+val TerminalTextCyan = Color(0xFF00E5FF)
+val TerminalTextYellow = Color(0xFFF59E0B)
+val TerminalTextRed = Color(0xFFEF4444)

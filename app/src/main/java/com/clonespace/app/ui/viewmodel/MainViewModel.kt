@@ -10,6 +10,7 @@ import com.clonespace.app.data.model.ShizukuState
 import com.clonespace.app.data.model.UserProfile
 import com.clonespace.app.data.repository.AppRepositoryImpl
 import com.clonespace.app.data.repository.ProfileRepositoryImpl
+import com.clonespace.app.data.repository.ToolsRepository
 import com.clonespace.app.data.shizuku.ShellCommander
 import com.clonespace.app.data.shizuku.ShizukuManager
 import com.clonespace.app.domain.usecase.CloneAppUseCase
@@ -311,7 +312,128 @@ class MainViewModel : ViewModel() {
             }
     }
 
+    private val _toolProgress = MutableStateFlow(0f)
+    val toolProgress: StateFlow<Float> = _toolProgress.asStateFlow()
+
+    private val _toolStatus = MutableStateFlow<String?>(null)
+    val toolStatus: StateFlow<String?> = _toolStatus.asStateFlow()
+
     fun clearTerminalLogs() {
         ShellCommander.clearLogs()
+    }
+
+    // New Advanced Tools Methods
+    fun installApkToWorkspace(context: Context, userId: Int, uri: android.net.Uri) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _toolStatus.value = "Caching selected APK..."
+            ToolsRepository.cachePickedApk(context, uri).onSuccess { apkFile ->
+                _toolStatus.value = "Installing APK to Workspace $userId (Streaming)..."
+                ToolsRepository.installApkToProfile(context, userId, apkFile, usePlayStoreInstaller = true)
+                    .onSuccess { msg ->
+                        _snackbarMessage.value = msg
+                        _toolStatus.value = null
+                        refreshApps(context)
+                    }
+                    .onFailure { err ->
+                        _snackbarMessage.value = "APK Installation failed: ${err.message}"
+                        _toolStatus.value = null
+                    }
+            }.onFailure { err ->
+                _snackbarMessage.value = "Failed to cache APK: ${err.message}"
+                _toolStatus.value = null
+            }
+            _isLoading.value = false
+        }
+    }
+
+    fun deployMicroG(context: Context, userId: Int) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _toolStatus.value = "Downloading MicroG GMS Core..."
+            _toolProgress.value = 0f
+
+            val downloadRes = ToolsRepository.downloadMicroG(context) { progress ->
+                _toolProgress.value = progress
+                _toolStatus.value = "Downloading MicroG: ${(progress * 100).toInt()}%"
+            }
+
+            if (downloadRes.isSuccess) {
+                _toolStatus.value = "Installing MicroG to Workspace $userId..."
+                ToolsRepository.installApkToProfile(context, userId, downloadRes.getOrThrow(), usePlayStoreInstaller = true)
+                    .onSuccess { msg ->
+                        _snackbarMessage.value = msg
+                        _toolStatus.value = null
+                        refreshApps(context)
+                    }
+                    .onFailure { err ->
+                        _snackbarMessage.value = "MicroG install failed: ${err.message}"
+                        _toolStatus.value = null
+                    }
+            } else {
+                _snackbarMessage.value = "MicroG download failed: ${downloadRes.exceptionOrNull()?.message}. You can use 'Pick MicroG APK File' as an alternative."
+                _toolStatus.value = null
+            }
+            _isLoading.value = false
+        }
+    }
+
+    fun pickMicroGApk(context: Context, userId: Int, uri: android.net.Uri) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _toolStatus.value = "Caching MicroG APK..."
+            ToolsRepository.cacheMicroGApk(context, uri).onSuccess { apkFile ->
+                _toolStatus.value = "Installing MicroG to Workspace $userId (Streaming)..."
+                ToolsRepository.installApkToProfile(context, userId, apkFile, usePlayStoreInstaller = true)
+                    .onSuccess { msg ->
+                        _snackbarMessage.value = msg
+                        _toolStatus.value = null
+                        refreshApps(context)
+                    }
+                    .onFailure { err ->
+                        _snackbarMessage.value = "MicroG installation failed: ${err.message}"
+                        _toolStatus.value = null
+                    }
+            }.onFailure { err ->
+                _snackbarMessage.value = "Failed to cache MicroG APK: ${err.message}"
+                _toolStatus.value = null
+            }
+            _isLoading.value = false
+        }
+    }
+
+    fun executeBatchFreeze(userId: Int, packages: List<String>, enable: Boolean) {
+        viewModelScope.launch {
+            ToolsRepository.setGroupAppEnabledState(userId, packages, enable)
+                .onSuccess { count ->
+                    val actionName = if (enable) "Unfroze" else "Froze"
+                    _snackbarMessage.value = "$actionName $count / ${packages.size} apps in Workspace $userId"
+                }
+                .onFailure { err ->
+                    _snackbarMessage.value = "Batch group action failed: ${err.message}"
+                }
+        }
+    }
+
+    fun applyWorkspaceSpoofing(userId: Int, config: com.clonespace.app.data.repository.WorkspaceSpoofConfig) {
+        viewModelScope.launch {
+            ToolsRepository.applyWorkspaceSpoofing(userId, config)
+                .onSuccess { msg ->
+                    _snackbarMessage.value = msg
+                }
+                .onFailure { err ->
+                    _snackbarMessage.value = "Workspace spoofing failed: ${err.message}"
+                }
+        }
+    }
+
+    fun pinGroupShortcut(context: Context, userId: Int, shortcutName: String, packages: List<String>, isFreeze: Boolean) {
+        ToolsRepository.pinGroupShortcut(context, userId, shortcutName, packages, isFreeze)
+            .onSuccess {
+                _snackbarMessage.value = "Group shortcut pinned to home screen."
+            }
+            .onFailure { err ->
+                _snackbarMessage.value = "Failed to pin shortcut: ${err.message}"
+            }
     }
 }

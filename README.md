@@ -7,7 +7,7 @@
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=700&size=24&duration=3000&pause=1000&color=00F2FF&center=true&vCenter=true&width=700&lines=CloneSpace+by+UDMODZ;Elevated+Shizuku+Shell+Binder+IPC;Zero-APK+Instant+Cloning+via+pm;Isolated+Android+Workspaces+%26+Shortcuts;No+Root+%E2%80%A2+No+PC+Required" alt="Typing SVG" />
 
 <p align="center">
-  <a href="https://whatsapp.com/channel/0029Vb5uLwF7z4kgGnpfGU3D">
+  <a href="https://whatsapp.com/channel/0029VaBBP9T002T3yBJYTu3C">
     <img src="https://img.shields.io/badge/WhatsApp-Channel-25D366?logo=whatsapp&logoColor=white&style=for-the-badge" alt="WhatsApp Channel" />
   </a>
   <a href="https://wa.me/94704638406">
@@ -141,7 +141,7 @@ Developed with ❤️ by **UDhanika Dissanayaka (UDMODZ)**
 *Full Stack Developer & Software Architect*
 
 <p align="center">
-  <a href="https://whatsapp.com/channel/0029Vb5uLwF7z4kgGnpfGU3D">
+  <a href="https://whatsapp.com/channel/0029VaBBP9T002T3yBJYTu3C">
     <img src="https://img.shields.io/badge/Join-WhatsApp_Channel-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp Channel" />
   </a>
   <a href="https://wa.me/94704638406">
@@ -156,7 +156,7 @@ Developed with ❤️ by **UDhanika Dissanayaka (UDMODZ)**
 | :--- | :--- |
 | 🌐 **Official Website** | [https://udmodz.site](https://udmodz.site) |
 | 📦 **Source Repository** | [github.com/udmodz0/adb-cloner](https://github.com/udmodz0/adb-cloner) |
-| 💬 **WhatsApp Channel** | [Follow UDMODZ](https://whatsapp.com/channel/0029Vb5uLwF7z4kgGnpfGU3D) |
+| 💬 **WhatsApp Channel** | [Follow UDMODZ](https://whatsapp.com/channel/0029VaBBP9T002T3yBJYTu3C) |
 | 📱 **WhatsApp Support** | [+94 70 463 8406](https://wa.me/94704638406) |
 | 📢 **Telegram Updates** | [@udmodz0](https://t.me/udmodz0) |
 | 💬 **Telegram Contact** | [@udmodz](https://t.me/udmodz) |
