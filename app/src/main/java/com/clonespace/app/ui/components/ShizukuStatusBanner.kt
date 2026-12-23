@@ -189,6 +189,12 @@ fun ShizukuStatusBanner(
                             }
                         }
                     }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "💡 Tip after update: If Shizuku remains disconnected, open the Shizuku app -> Permissions -> toggle CloneSpace off and on manually to reset the ADB binder token.",
+                        fontSize = 11.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
+                    )
                 }
             }
         }

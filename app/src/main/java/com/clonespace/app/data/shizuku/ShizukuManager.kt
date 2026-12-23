@@ -49,7 +49,17 @@ object ShizukuManager {
                 t.printStackTrace()
             }
         }
-        checkInstalledAndConnected(context)
+        // Auto-retry connection during startup/install to prevent race conditions
+        scope.launch {
+            repeat(7) {
+                updateState()
+                if (_state.value is ShizukuState.Authorized || _state.value is ShizukuState.RunningUnauthorized) {
+                    return@launch
+                }
+                kotlinx.coroutines.delay(400L)
+            }
+            checkInstalledAndConnected(context)
+        }
     }
 
     fun cleanup() {
